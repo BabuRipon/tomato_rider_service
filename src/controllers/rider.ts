@@ -142,3 +142,137 @@ export const toggleRiderAvailibility = TryCatch(async (req:AuthenticateRequest, 
         riderProfile
     })
 })
+
+export const acceptOrder = TryCatch(async (req: AuthenticateRequest, res)=>{
+    const riderUserId = req.user?._id;
+    const {orderId} = req.params;
+
+    if(!riderUserId){
+        return res.status(401).json({
+            message: 'Unauthorized. Please login.'
+        })
+    }
+
+    const rider = await Rider.findOne({
+        userId: riderUserId,
+        isAvailable: true
+    })
+
+    if(!rider){
+        return res.status(404).json({
+            message: 'rider not found.'
+        })
+    }
+
+    try{
+        const {data} = await axios.put(`${process.env.RESTAURANT_SERVICE}/api/order/assign/rider`,{
+            orderId: orderId,
+            riderId: rider._id.toString(),
+            riderName: rider.picture,
+            riderPhone: rider.phoneNumber
+        },{
+            headers: {
+                'x-internal-key': process.env.INTERNAL_SERVICE_KEY
+            }
+        })
+
+        if(data.success){
+            await Rider.findOneAndUpdate({
+                userId: riderUserId,
+                isAvailable: true
+            },{
+                $set: {isAvailable: false}
+            },{
+                new: true
+            })
+
+            res.json({
+                message: 'Order accepted.'
+            })
+        }
+    }
+    catch(error){
+        res.status(400).json({
+            message: 'Order already taken.'
+        })
+    }
+})
+
+export const fetchMyCurrentOrder = TryCatch(async (req:AuthenticateRequest, res)=>{
+    const riderUserId = req.user?._id;
+    if(!riderUserId){
+        return res.status(401).json({
+            message: 'Unauthorized. Please login.'
+        })
+    }
+
+    const rider = await Rider.findOne({
+        userId: riderUserId,
+        isAvailable: true
+    })
+
+    if(!rider){
+        return res.status(404).json({
+            message: 'rider not found.'
+        })
+    }
+
+    try{
+        const {data} = await axios.get(`${process.env.RESTAURANT_SERVICE}/api/order/current/rider?riderId=${rider._id}`,{
+            headers: {
+                'x-internal-key': process.env.INTERNAL_SERVICE_KEY
+            }
+        })
+
+        return res.status(200).json({
+            order: data
+        })
+    }
+    catch(error){
+        res.status(500).json({
+            message: 'Internal server error',
+            error
+        })
+    }
+})
+
+export const updateOrderStatus = TryCatch(async (req:AuthenticateRequest, res)=>{
+    const riderUserId = req.user?._id;
+    if(!riderUserId){
+        return res.status(401).json({
+            message: 'Unauthorized. Please login.'
+        })
+    }
+
+    const rider = await Rider.findOne({
+        userId: riderUserId
+    })
+
+    if(!rider){
+        return res.status(404).json({
+            message: 'rider not found.'
+        })
+    }
+
+    const {orderId} = req.params;
+
+    try{
+        const {data} = await axios.put(`${process.env.RESTAURANT_SERVICE}/api/order/update/status/rider`,{
+            orderId
+        },{
+            headers: {
+                'x-internal-key': process.env.INTERNAL_SERVICE_KEY
+            }
+        })
+
+        res.status(200).json({
+            message: data.message
+        })
+    }
+    catch(error){
+        res.status(500).json({
+            message: 'Internal server error',
+            error
+        })
+    }
+})

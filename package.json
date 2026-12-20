@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "amqplib": "^2.4.4",
     "axios": "^1.22.0",
     "cors": "^2.8.6",
     "datauri": "^4.1.0",
@@ -23,6 +24,7 @@
     "multer": "^2.5.0"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
