@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getChannel } from './rabbitmq.js';
 import Rider from '../model/rider.js';
 
-const orderReadyConsumer = async () => {
+export const orderReadyConsumer = async () => {
     const channel = getChannel();
 
     console.log(`starting to consume from ${process.env.ORDER_READY_QUEUE}`)
@@ -34,7 +34,7 @@ const orderReadyConsumer = async () => {
                             type: location.type,
                             coordinates: location.coordinates
                         },
-                        $distance: 200000
+                        $maxDistance: 200000
                     }
                 }
             })
@@ -68,13 +68,13 @@ const orderReadyConsumer = async () => {
                 catch(error){
                     console.log(`Failed to notify rider ${rider.userId}`)
                 }
-                
-                channel.ack(msg);
-                console.log('message acknowledged')
             }
+            channel.ack(msg);
+            console.log('message acknowledged')
         }
         catch(error){
             console.log(`Order ready consumer failed: ${error}`)
+            channel.nack(msg, false, false)
         }
     } )
 }

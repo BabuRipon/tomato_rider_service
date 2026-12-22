@@ -4,12 +4,14 @@ import cors from 'cors';
 import { connectToDb } from './config/db.js';
 import riderRoutes from './routes/rider.js';
 import { connectToRabbitmq } from './config/rabbitmq.js';
+import { orderReadyConsumer } from './config/order.ready.consumer.js';
 
 dotenv.config();
 
 const app = express();
 
 await connectToRabbitmq();
+orderReadyConsumer();
 
 app.use(cors());
 app.use(express.json());

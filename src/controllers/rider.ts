@@ -208,7 +208,7 @@ export const fetchMyCurrentOrder = TryCatch(async (req:AuthenticateRequest, res)
 
     const rider = await Rider.findOne({
         userId: riderUserId,
-        isAvailable: true
+        isVerified: true
     })
 
     if(!rider){
@@ -228,10 +228,9 @@ export const fetchMyCurrentOrder = TryCatch(async (req:AuthenticateRequest, res)
             order: data
         })
     }
-    catch(error){
+    catch(error:any){
         res.status(500).json({
-            message: 'Internal server error',
-            error
+            message: error.response.data.message
         })
     }
 })
@@ -269,10 +268,9 @@ export const updateOrderStatus = TryCatch(async (req:AuthenticateRequest, res)=>
             message: data.message
         })
     }
-    catch(error){
+    catch(error: any){
         res.status(500).json({
-            message: 'Internal server error',
-            error
+            error: error.response.data.message
         })
     }
 })
